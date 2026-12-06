@@ -2,6 +2,8 @@ node_modules
 web/dist
 server/.venv
 *.db
+/data/
+/server/data/
 __pycache__/
 *.pyc
 .env

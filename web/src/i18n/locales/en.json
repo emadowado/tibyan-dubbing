@@ -28,7 +28,8 @@
     "label": "Site links",
     "about": "About Tibyan",
     "privacy": "Privacy policy",
-    "admin": "Staff portal"
+    "admin": "Staff portal",
+    "dub": "Translate & dub"
   },
   "banner": {
     "updateReady": "A new version of Tibyan is available.",
@@ -67,7 +68,10 @@
     "empty": "No lectures published yet",
     "emptyBody": "Lectures will appear here as soon as they are published.",
     "error": "Couldn't load lectures",
-    "errorBody": "Check your connection and try again."
+    "errorBody": "Check your connection and try again.",
+    "dubTitle": "Translate and dub a lesson",
+    "dubBody": "Paste a lesson link and choose your language. Translation and voice are labelled as machine-made.",
+    "dubCta": "Start translating"
   },
   "pages": {
     "lectures": "Lectures",
@@ -451,5 +455,52 @@
     "answerDone": "Maajem replied:",
     "back": "Back",
     "panelTranscript": "Transcript"
+  },
+  "dub": {
+    "title": "Translate & dub",
+    "intro": "Paste a lesson link, upload a file, or paste the Arabic text. Translation is automatic and the voice is synthetic. The Arabic stays visible.",
+    "url": "Lesson link",
+    "urlPh": "https://…",
+    "text": "Or the Arabic text",
+    "textPh": "Paste what was said if there is no audio",
+    "file": "Or an audio or video file",
+    "fileHelp": "Limit 50 MB. This path works even when the link cannot be opened.",
+    "lang": "Translation language",
+    "langSearch": "Search languages",
+    "submit": "Start",
+    "uploading": "Preparing…",
+    "waking": "Waking the server. After idle time this can take about a minute.",
+    "progress": "Processing {n}%",
+    "liveDelay": "Live, about {n}s behind",
+    "mockBanner": "Example data — this is not the lesson. Speech-to-text is off.",
+    "lower": "Lower confidence: a fallback translator was used.",
+    "arabic": "Show the Arabic",
+    "dub": "Dubbing",
+    "captions": "Subtitles",
+    "mix": "Original volume while dubbing",
+    "size": "Subtitle size",
+    "play": "Play",
+    "pause": "Pause",
+    "enableAudio": "Tap to enable audio",
+    "share": "Copy link",
+    "copied": "Link copied",
+    "download": "Download subtitles (VTT)",
+    "ask": "Ask about this lesson",
+    "askHelp": "Your question reaches the Presidency team. No answer is generated. Do not include an email or personal details.",
+    "askPh": "Write the question",
+    "askSend": "Send the question",
+    "askDone": "Your question was received. No automatic answer is shown.",
+    "unclear": "Unclear",
+    "quranUnverified": "May include a verse — not verified",
+    "meaningLabel": "Translation of the meanings of the Quran",
+    "noDub": "Audio is not available in this language yet",
+    "emptyLang": "No matching language",
+    "errorTitle": "The request could not be completed",
+    "sample": "Show a labelled sample path",
+    "mode": {
+      "vod": "Recorded lesson",
+      "live": "Live stream",
+      "text": "Pasted text"
+    }
   }
 }

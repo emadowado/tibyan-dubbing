@@ -22,6 +22,7 @@ const Review = lazy(() => import('./pages/Review'))
 const Maajem = lazy(() => import('./pages/Maajem'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 const AnalyticsReport = lazy(() => import('./pages/AnalyticsReport'))
+const DubAnalytics = lazy(() => import('./pages/DubAnalytics'))
 const Performance = lazy(() => import('./pages/Performance'))
 const ControlRoom = lazy(() => import('./pages/ControlRoom'))
 const KnowledgeMap = lazy(() => import('./pages/KnowledgeMap'))
@@ -72,6 +73,7 @@ export default function AdminApp() {
             <Route path="maajem/knowledge-search" element={<Gate cap="maajem_view"><KnowledgeSearch /></Gate>} />
             <Route path="analytics" element={<Gate cap="analytics_view"><Analytics /></Gate>} />
             <Route path="analytics/report" element={<Gate cap="analytics_view"><AnalyticsReport /></Gate>} />
+            <Route path="analytics/dubbing" element={<Gate cap="analytics_view"><DubAnalytics /></Gate>} />
             <Route path="analytics/performance" element={<Gate cap="analytics_view"><Performance /></Gate>} />
             <Route path="analytics/control-room" element={<Gate cap="analytics_view"><ControlRoom /></Gate>} />
             <Route path="health" element={<Gate cap="health_view"><Health /></Gate>} />
