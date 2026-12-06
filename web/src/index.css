@@ -1,0 +1,74 @@
+@import './styles/fonts.css';
+@import './styles/tokens.css';
+@import './styles/components.css';
+@import './styles/motion.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: 100%; /* overridden by data-text-size (115 / 130) */
+    letter-spacing: 0;
+    -webkit-text-size-adjust: 100%;
+    /* focus never hidden under the sticky top bar / bottom tab bar (prompt §11) */
+    scroll-padding-top: calc(var(--topbar-h) + 8px);
+    scroll-padding-bottom: calc(var(--tabbar-h) + 8px);
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    font-weight: var(--weight-body);
+  }
+  /* Arabic: no italics */
+  :lang(ar) em, :lang(ar) i, :lang(ur) em, :lang(ur) i { font-style: normal; }
+  [lang="ur"] :is(p, li, h1, h2, h3) { padding-block: var(--urdu-block-pad); }
+  a { color: var(--color-link); }
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  /* Arch-top media mask (spec §1.7). #tibyan-arch clipPath lives in index.html. */
+  .arch-mask {
+    clip-path: url(#tibyan-arch);
+    border-end-start-radius: var(--radius-arch-base);
+    border-end-end-radius: var(--radius-arch-base);
+    overflow: hidden;
+  }
+  /* Brand pattern (guide «الأنماط»): the mark repeated, tinted by --color-pattern so it follows the theme.
+     brand-pattern-panel is the same on a primary panel, kept faint. */
+  .brand-pattern, .brand-pattern-panel { position: relative; isolation: isolate; overflow: hidden; }
+  .brand-pattern::before, .brand-pattern-panel::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--color-pattern);
+    -webkit-mask: url(/brand/pattern.svg) repeat 0 0 / 96px auto;
+    mask: url(/brand/pattern.svg) repeat 0 0 / 96px auto;
+  }
+  .brand-pattern-panel::before { background: currentColor; opacity: 0.08; }
+}
+
+/* «الزبدة» print layout (download PDF = window.print of this block only) */
+#zubda-print { display: none; }
+@media print {
+  body.print-zubda > #root, body.print-zubda > :not(#zubda-print):not(script) { display: none !important; }
+  body.print-zubda { background: #fff !important; }
+  body.print-zubda #zubda-print { display: block; color: #000; background: #fff; font-family: var(--font-ui-ar); font-size: 14pt; line-height: 1.7; padding: 0; }
+  #zubda-print h1 { font-family: var(--font-display); font-size: 20pt; margin: 0.2em 0; }
+  #zubda-print h2 { font-size: 13pt; color: #1A6B60; border-top: 2pt solid #228578; padding-top: 0.4em; margin-top: 1em; }
+  #zubda-print ol { padding-inline-start: 1.4em; } #zubda-print li { margin-bottom: 0.6em; break-inside: avoid; }
+}
+
+/* A-09 Presidency report: the sheet prints alone, light, edge to edge inside the @page margins (set in AnalyticsReport) */
+@media print {
+  html, body { background: #fff !important; }
+  .report-sheet { box-shadow: none !important; padding: 0 !important; max-width: none !important; }
+  .report-sheet table, .report-sheet tr { break-inside: avoid; }
+  dialog, [role='dialog'] { display: none !important; }
+}

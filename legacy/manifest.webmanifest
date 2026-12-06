@@ -1,0 +1,19 @@
+{
+  "name": "تبيان",
+  "short_name": "تبيان",
+  "description": "منصة تبيان — دروس الحرمين (تجريبي)",
+  "dir": "rtl",
+  "lang": "ar",
+  "display": "standalone",
+  "start_url": "/",
+  "scope": "/",
+  "theme_color": "#080914",
+  "background_color": "#080914",
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

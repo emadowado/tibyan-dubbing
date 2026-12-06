@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>تبيان</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#228578" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/icon-192.png" />
+    <!-- Pre-paint theme + language: same logic as src/theme/ThemeProvider.tsx apply() — keep in sync. -->
+    <script>
+      (function () {
+        var d = document.documentElement, p = {};
+        try { p = JSON.parse(localStorage.getItem('tibyan_display')) || {}; } catch (e) {}
+        function m(q) { return window.matchMedia(q).matches; }
+        var t = p.theme || 'auto', c = p.contrast || 'auto', r = p.motion || 'auto';
+        d.setAttribute('data-theme-pref', t);
+        d.setAttribute('data-theme', t === 'auto' ? (m('(prefers-color-scheme: dark)') ? 'dark' : 'light') : t);
+        if (c === 'high' || (c === 'auto' && m('(prefers-contrast: more)'))) d.setAttribute('data-contrast', 'high');
+        if (r === 'reduce' || (r === 'auto' && m('(prefers-reduced-motion: reduce)'))) d.setAttribute('data-motion', 'reduce');
+        if (p.textSize && p.textSize !== 100) d.setAttribute('data-text-size', p.textSize);
+        if (p.readableFont) d.setAttribute('data-font', 'readable');
+        // UI language: ?lang= (QR) → saved → ar. Same order as src/i18n/index.ts initial().
+        var L = ['ar', 'en', 'ur', 'id', 'tr', 'fr'], l = new URLSearchParams(location.search).get('lang');
+        if (L.indexOf(l) < 0) { try { l = localStorage.getItem('tibyan_lang'); } catch (e) {} }
+        if (L.indexOf(l) >= 0) { d.lang = l; d.dir = l === 'ar' || l === 'ur' ? 'rtl' : 'ltr'; }
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Media mask (.arch-mask): the brand quarter-circle at the top-right corner; radii sized for 16:9 media -->
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
+      <clipPath id="tibyan-arch" clipPathUnits="objectBoundingBox">
+        <path d="M0,0 L0.82,0 A0.18,0.32 0 0 1 1,0.32 L1,1 L0,1 Z" />
+      </clipPath>
+    </svg>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+node_modules
+web/dist
+server/.venv
+*.db
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.omc/

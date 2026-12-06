@@ -1,0 +1,84 @@
+/* Motion primitives (docs/motion.md). Feature code uses these classes or the <Reveal>/<Stagger>/<ChartReveal>/<PageTransition>
+   components in lib/motion.tsx, never raw durations. Only transform and opacity move (plus clip-path / stroke-dashoffset
+   for chart reveals and grid-template-rows for disclosure). Reduced motion is handled once, in tokens.css: shifts and
+   scales become 0/1 and durations 120ms, so every class below turns into a short cross-fade by itself. */
+@layer components {
+  /* ── Entrances (run once when the element mounts) */
+  .m-fade { animation: m-fade var(--motion-base) var(--ease-standard) both; }
+  .m-rise { animation: m-rise var(--motion-base) var(--ease-enter) both; animation-delay: calc(var(--m-i, 0) * var(--motion-stagger)); }
+  .m-scale-in { animation: m-scale-in var(--motion-moderate) var(--ease-enter) both; }
+
+  /* ── Route transitions: peer = cross-fade + 8px rise; push = from the inline-end (mirrors in RTL); back = from the inline-start.
+        The animated element is only the page: persistent chrome (top/bottom bars, side nav, mini player) sits outside it. */
+  .m-page-peer { animation: m-rise var(--motion-page) var(--ease-spring-smooth) both, m-fade var(--motion-page) var(--ease-standard) both; }
+  .m-page-push { --m-from: calc(var(--motion-shift-md) * var(--dir)); animation: m-push var(--motion-page) var(--ease-spring-smooth) both; }
+  .m-page-back { --m-from: calc(var(--motion-shift-md) * var(--dir) * -0.3); animation: m-push var(--motion-page) var(--ease-spring-smooth) both; }
+
+  /* ── Press: scale 0.98 down fast, spring back up. Hover/pressed overlays stay in .t-layer. */
+  .m-press { transition: transform var(--motion-base) var(--ease-spring-snappy); }
+  .m-press:active:not(:disabled, [aria-disabled="true"]) { transform: scale(var(--motion-scale-press)); transition-duration: var(--motion-press); transition-timing-function: var(--ease-standard); }
+
+  /* Buttons (C-01/C-02) press their drawn shape, not the 44px hit area. */
+  .t-hit > .t-visual { transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), transform var(--motion-base) var(--ease-spring-snappy); }
+  .t-hit:active:not(:disabled, [aria-disabled="true"]) > .t-visual { transform: scale(var(--motion-scale-press)); transition-duration: var(--motion-press); }
+
+  /* ── Disclosure: height through grid rows (0fr → 1fr) + fade; the child needs min-height: 0 (.m-collapse > *). */
+  .m-collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--motion-moderate) var(--ease-standard), opacity var(--motion-moderate) var(--ease-standard); }
+  .m-collapse[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+  .m-collapse > * { min-height: 0; overflow: hidden; }
+
+  /* ── Skeleton shimmer (static under reduced motion: .t-skel rule in components.css) */
+  .m-skeleton { animation: t-shimmer var(--motion-skeleton) var(--ease-linear) infinite; }
+  [data-motion="reduce"] .m-skeleton { animation: none; opacity: 0.8; }
+
+  /* ── Chart reveals: once, when first visible (<ChartReveal> adds .m-on). Values are in the DOM from the first frame.
+        Bars grow from their baseline (inline-start: the right in RTL); lines draw; donuts sweep; grids fade by row. */
+  .m-reveal-bar { transform-origin: var(--m-origin, 0 50%); }
+  [dir="rtl"] .m-reveal-bar { --m-origin: 100% 50%; }
+  .m-reveal-col { transform-origin: 50% 100%; }
+  .m-reveal:not(.m-on) .m-reveal-bar { transform: scaleX(0); }
+  .m-reveal:not(.m-on) .m-reveal-col { transform: scaleY(0); }
+  .m-reveal:not(.m-on) :is(.m-reveal-fade, .m-reveal-row) { opacity: 0; }
+  .m-reveal :is(.m-reveal-bar, .m-reveal-col) {
+    transition: transform var(--motion-chart) var(--ease-standard), width var(--motion-moderate) var(--ease-standard), height var(--motion-moderate) var(--ease-standard);
+    transition-delay: calc(min(var(--m-i, 0), 7) * var(--motion-stagger)), 0ms, 0ms;
+  }
+  .m-reveal .m-reveal-fade { transition: opacity var(--motion-chart) var(--ease-standard); }
+  .m-reveal .m-reveal-row { transition: opacity var(--motion-chart) var(--ease-standard); transition-delay: calc(min(var(--m-i, 0), 20) * 12ms); }
+  [data-motion="reduce"] .m-reveal .m-reveal-row { transition-delay: 0ms; }
+  .m-reveal .m-reveal-line { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset var(--motion-chart-line) var(--ease-standard); }
+  .m-reveal:not(.m-on) .m-reveal-line { stroke-dashoffset: 1; }
+  [data-motion="reduce"] .m-reveal .m-reveal-line, [data-motion="lite"] .m-reveal .m-reveal-line { stroke-dashoffset: 0; }
+  [data-motion="reduce"] .m-reveal:not(.m-on), [data-motion="lite"] .m-reveal:not(.m-on) { opacity: 0; }
+  [data-motion="reduce"] .m-reveal, [data-motion="lite"] .m-reveal { transition: opacity var(--motion-chart) var(--ease-standard); }
+  [data-motion="reduce"] .m-reveal :is(.m-reveal-bar, .m-reveal-col), [data-motion="lite"] .m-reveal :is(.m-reveal-bar, .m-reveal-col) { transform: none !important; }
+  .m-reveal .m-reveal-donut { transition: stroke-dasharray var(--motion-chart) var(--ease-standard); }
+
+  /* ── Dimming (heat grid filter) fades; state itself is shown by outline + glyph, never opacity alone. */
+  .m-dim { transition: opacity 160ms var(--ease-standard); }
+
+  /* ── Sheets/dialogs: tighten the existing .t-modal/.t-sheet to the catalogue (dialog 240/180, sheet 360/220 spring). */
+  .t-modal { animation-duration: 240ms; }
+  .t-modal[data-closing] { animation-duration: 180ms; }
+  @media (max-width: 1023.98px) {
+    .t-sheet { animation-duration: var(--motion-sheet-in); animation-timing-function: var(--ease-spring-smooth); }
+    .t-sheet[data-closing] { animation-duration: var(--motion-sheet-out); animation-timing-function: var(--ease-exit); }
+  }
+  [data-motion="reduce"] .t-modal { animation-duration: 120ms; }
+}
+
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(var(--motion-shift-sm)); } }
+@keyframes m-scale-in { from { opacity: 0; transform: scale(var(--motion-scale-dialog)); } }
+@keyframes m-push { from { opacity: 0; transform: translateX(var(--m-from)); } }
+
+/* Native <details> accordions open and close with height (Chromium ≥ 131 via ::details-content); elsewhere they snap,
+   which is the platform default. Reduced motion shrinks --motion-moderate to 120ms through the tokens. */
+@supports selector(::details-content) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size var(--motion-moderate) var(--ease-standard), content-visibility var(--motion-moderate) allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+}

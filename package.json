@@ -1,0 +1,11 @@
+{
+  "name": "tibyan",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm --prefix server run api\" \"npm --prefix web run dev\"",
+    "build": "npm --prefix web run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

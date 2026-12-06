@@ -1,0 +1,7 @@
+{
+  "name": "tibyan-server",
+  "private": true,
+  "scripts": {
+    "api": "node -e \"const p=process.platform==='win32'?'.venv/Scripts/python.exe':'.venv/bin/python';require('child_process').spawn(p,['-m','uvicorn','app.main:app','--reload','--port','8000'],{stdio:'inherit'}).on('exit',c=>process.exit(c))\""
+  }
+}

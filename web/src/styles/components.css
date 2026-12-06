@@ -1,0 +1,141 @@
+/* Component-level CSS that Tailwind utilities cannot express cleanly (spec §3.1, §2.6).
+   Everything reads tokens; motion collapses to a cross-fade under [data-motion="reduce"]. */
+@layer components {
+  /* ── Hit area vs visual (spec §3.1): .t-hit is the ≥44px target, .t-visual the drawn shape. */
+  .t-hit:focus-visible { outline: none; }
+  .t-hit:focus-visible > .t-visual {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* ── State layers: hover 8% / pressed 12% overlay of text-primary on any fill. */
+  .t-layer, .t-press, .t-hit > .t-visual { --t-hover: color-mix(in srgb, var(--color-text-primary) 8%, transparent); --t-pressed: color-mix(in srgb, var(--color-text-primary) 12%, transparent); }
+  @media (hover: hover) {
+    .t-layer:hover:not([aria-disabled="true"], :disabled),
+    .t-hit:hover:not([aria-disabled="true"], :disabled) > .t-visual.t-layer {
+      background-image: linear-gradient(var(--t-hover), var(--t-hover));
+    }
+  }
+  .t-layer:active:not([aria-disabled="true"], :disabled),
+  .t-press:active:not([aria-disabled="true"], :disabled),
+  .t-hit:active:not([aria-disabled="true"], :disabled) > .t-visual:is(.t-layer, .t-press) {
+    background-image: linear-gradient(var(--t-pressed), var(--t-pressed));
+  }
+
+  /* ── Tooltip for icon buttons (C-02): hover/focus after 500ms, pointer devices only. */
+  @media (hover: hover) {
+    .t-tip { position: relative; }
+    .t-tip::after {
+      content: attr(aria-label);
+      position: absolute; inset-block-start: calc(100% + 4px); inset-inline-start: 50%;
+      translate: calc(-50% * var(--t-dir, 1)) 0;
+      z-index: var(--z-popover);
+      padding: 4px 8px; border-radius: var(--radius-xs);
+      background: var(--color-text-primary); color: var(--color-canvas);
+      font: 500 var(--text-caption)/var(--leading-caption) var(--font-body);
+      white-space: nowrap; pointer-events: none;
+      opacity: 0; transition: opacity var(--motion-fast) var(--ease-standard) 0ms;
+    }
+    [dir="rtl"] .t-tip::after { --t-dir: -1; }
+    .t-tip:hover::after, .t-tip:focus-visible::after { opacity: 1; transition-delay: 500ms; }
+  }
+
+  /* ── Sheets and dialogs (C-13, C-14): native <dialog>, enter 280ms / exit 220ms. */
+  .t-modal { animation: t-modal-in var(--motion-moderate) var(--ease-enter); }
+  .t-modal[data-closing] { animation: t-fade-out var(--motion-sheet-out) var(--ease-exit) forwards; }
+  .t-modal::backdrop { background: var(--scrim-modal, rgba(7, 19, 16, 0.48)); animation: t-fade-in var(--motion-moderate, 280ms) var(--ease-enter, ease-out); }
+  .t-modal[data-closing]::backdrop { animation: t-fade-out var(--motion-sheet-out, 220ms) var(--ease-exit, ease-in) forwards; }
+  @media (max-width: 1023.98px) {
+    .t-sheet { animation-name: t-sheet-in; }
+    .t-sheet[data-closing] { animation-name: t-sheet-out; }
+  }
+  [data-motion="reduce"] :is(.t-modal, .t-sheet) { animation-name: t-fade-in; }
+  [data-motion="reduce"] :is(.t-modal, .t-sheet)[data-closing] { animation-name: t-fade-out; }
+
+  /* ── Toast (C-15) */
+  .t-toast { animation: t-toast-in var(--motion-moderate) var(--ease-spring-snappy, var(--ease-enter)); }
+  [data-motion="reduce"] .t-toast { animation-name: t-fade-in; }
+
+  /* ── Skeleton (C-17): shimmer 1.4s linear; static at 0.8 under reduced motion. */
+  .t-skel { background: var(--color-surface-sunken); animation: t-shimmer var(--motion-shimmer) var(--ease-linear) infinite; }
+  [data-motion="reduce"] .t-skel { animation: none; opacity: 0.8; }
+
+  /* ── Slider (C-12): 4px track, primary active part, 24px thumb with 2px surface ring. */
+  .t-range { --fill: 50%; appearance: none; background: transparent; height: var(--touch-min); cursor: pointer; }
+  .t-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--t-range-dir, to right), var(--color-primary) var(--fill), var(--color-border-strong) var(--fill)); }
+  .t-range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--color-border-strong); }
+  .t-range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--color-primary); }
+  .t-range::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -10px; border-radius: 50%; background: var(--color-primary); box-shadow: 0 0 0 2px var(--color-surface); }
+  .t-range::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--color-primary); box-shadow: 0 0 0 2px var(--color-surface); }
+  [dir="rtl"] .t-range { --t-range-dir: to left; }
+  .t-range:disabled { cursor: not-allowed; --color-primary: var(--color-text-disabled); }
+
+  /* ── Mobile fade edge on scrolling tab rows (C-07): 24px at the inline-end. */
+  @media (max-width: 767.98px) {
+    .t-fade-end { mask-image: linear-gradient(to left, transparent, #000 24px); }
+    [dir="rtl"] .t-fade-end { mask-image: linear-gradient(to right, transparent, #000 24px); }
+  }
+  /* ── M2b ─────────────────────────────────────────────────────────────── */
+  /* Tooltip text other than the accessible name (e.g. locked scope chip). */
+  @media (hover: hover) { .t-tip[data-tip]::after { content: attr(data-tip); } }
+
+  /* Generic enter: mini player, batch action bar (slide 8px + fade; fade only when reduced). */
+  .t-enter { animation: t-toast-in var(--motion-moderate) var(--ease-enter); }
+  [data-motion="reduce"] .t-enter { animation-name: t-fade-in; }
+
+  /* Media chrome (C-20/C-21): the dark-media focus ring everywhere inside. */
+  .t-media :focus-visible { outline-color: var(--focus-on-media); }
+
+  /* Player scrubber (C-21): always LTR (spec §8.3). Track 4px → 6px on hover; thumb 16 → 24 while dragging.
+     played = saffron, buffered = ivory, remaining = white (50% / 25% so the two read apart on video). */
+  .t-scrub {
+    --played: 0%; --buffered: 0%;
+    appearance: none; width: 100%; height: 24px; background: transparent; cursor: pointer; direction: ltr;
+  }
+  .t-scrub::-webkit-slider-runnable-track {
+    height: var(--t-track, 4px); border-radius: 3px; transition: height var(--motion-fast) var(--ease-standard);
+    background: linear-gradient(to right, var(--color-saffron) var(--played), color-mix(in srgb, var(--color-on-scrim) 50%, transparent) var(--played) var(--buffered), rgb(255 255 255 / 0.25) var(--buffered));
+  }
+  .t-scrub::-moz-range-track {
+    height: var(--t-track, 4px); border-radius: 3px;
+    background: linear-gradient(to right, var(--color-saffron) var(--played), color-mix(in srgb, var(--color-on-scrim) 50%, transparent) var(--played) var(--buffered), rgb(255 255 255 / 0.25) var(--buffered));
+  }
+  .t-scrub:hover, .t-scrub:active, .t-scrub:focus-visible { --t-track: 6px; }
+  .t-scrub::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: calc((var(--t-track, 4px) - 16px) / 2); border-radius: 50%; background: var(--color-saffron); }
+  .t-scrub::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--color-saffron); }
+  .t-scrub:active::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: calc((var(--t-track, 4px) - 24px) / 2); }
+  .t-scrub:active::-moz-range-thumb { width: 24px; height: 24px; }
+
+  /* Illumination border (spec §1.7 item 4): ONLY around the Quran quotation block (C-25).
+     1px outer + 1px inner rule, 4px apart, border-strong. */
+  .t-illum {
+    border: 1px solid var(--color-border-strong);
+    box-shadow: inset 0 0 0 4px var(--color-surface), inset 0 0 0 5px var(--color-border-strong);
+  }
+
+  /* Citation target highlight (C-23/C-31): saffron tint for 2.4s, then fades 600ms. */
+  .t-flash { animation: t-flash 3s var(--ease-standard) forwards; }
+
+  /* Typing dots (C-32): sequential opacity 1.2s; static "…" under reduced motion (markup swaps them). */
+  .t-dots > span { animation: t-dot 1.2s var(--ease-linear) infinite; }
+  .t-dots > span:nth-child(2) { animation-delay: 0.2s; }
+  .t-dots > span:nth-child(3) { animation-delay: 0.4s; }
+
+  /* Chart pattern fills (C-29): series are never told apart by colour alone. */
+  .t-pat-1 { background-image: repeating-linear-gradient(45deg, transparent 0 3px, color-mix(in srgb, var(--color-surface) 65%, transparent) 3px 5px); }
+  .t-pat-2 { background-image: radial-gradient(color-mix(in srgb, var(--color-surface) 75%, transparent) 1.3px, transparent 1.8px); background-size: 6px 6px; }
+  .t-pat-3 { background-image: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--color-surface) 65%, transparent) 3px 5px); }
+
+  /* SVG plots carry no text, so RTL is a mirror: time runs right → left (spec §7.5). */
+  [dir="rtl"] .t-flip-x { transform: scaleX(-1); }
+}
+
+@keyframes t-fade-in { from { opacity: 0; } }
+@keyframes t-fade-out { to { opacity: 0; } }
+@keyframes t-modal-in { from { opacity: 0; transform: scale(0.96); } }
+@keyframes t-sheet-in { from { transform: translateY(100%); } }
+@keyframes t-sheet-out { to { transform: translateY(100%); } }
+@keyframes t-toast-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes t-shimmer { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+@keyframes t-flash { 0%, 80% { background-color: var(--color-surface-saffron-tint); } }
+@keyframes t-dot { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }

@@ -1,0 +1,423 @@
+/*
+ * Tibyan design tokens. Colours: «دليل الهوية البصرية» (Royal Turquoise #228578, Palm Green #0D604A,
+ * Cream Sand #F3EFDE, Deep Teal #1E3B38, Body Text #404342 + tints); sizes/spacing: prompt §4.
+ * :root = light. [data-theme="dark"] = dark. data-theme is always the *resolved*
+ * theme ("light" | "dark"); the user's choice (auto/light/dark) lives in
+ * data-theme-pref and the provider resolves "auto" via prefers-color-scheme.
+ * [data-contrast="high"] = «تباين عالٍ» overrides (§2.1.6).
+ * Contrast of every pair is checked by scripts/contrast.mjs (npm run check:contrast).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ── Surfaces and text (§4.4) ───────────────────────────── */
+  --color-canvas: #F3EFDE;
+  --color-surface: #FAF8F0;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-sunken: #E9E4CF;
+  --color-surface-tint: #D0E5E1;
+  --color-surface-saffron-tint: #DCEBE8;
+  --color-text-primary: #1E3B38;
+  --color-text-secondary: #404342;
+  --color-text-tertiary: #565C5A;
+  --color-text-disabled: #8A8F8C;
+  --color-text-inverse: #F3EFDE;
+  --color-border-subtle: #D6D0B8;
+  --color-border-strong: #7A8380;
+
+  /* ── Brand and action ───────────────────────────────────── */
+  --color-primary: #0D604A;
+  --color-primary-hover: #0A513E;
+  --color-primary-pressed: #084232;
+  --color-primary-soft: #CDDEDA;
+  --color-on-primary: #FFFFFF;
+  --color-link: #0D604A;
+  /* accent role (historic name "saffron"): Royal Turquoise, brand guide «الألوان»; #228578 darkened a step so white text clears 4.5:1 */
+  --color-saffron: #1F8074;
+  --color-saffron-text: #1A6B60;
+  --color-on-saffron: #FFFFFF;
+  --color-secondary: #1A6B60;
+
+  /* ── Semantic (text/icon colour + tint background) ──────── */
+  --color-success: #1F6B3F;
+  --color-success-tint: #E1F0E6;
+  --color-warning: #8A5A00;
+  --color-warning-tint: #FBEFCF;
+  --color-error: #B3261E;
+  --color-error-tint: #FBE3E1;
+  --color-on-error: #FFFFFF;
+  --color-info: #1F5C8A;
+  --color-info-tint: #E1EDF7;
+  --color-live: #B93E0B;
+  --color-live-tint: #FBE6DC;
+  --color-live-text: #9A3412; /* text on live tint */
+  --color-on-live: #FFFFFF;
+  --color-example: #7A4E00;
+  --color-example-tint: #FBEFD6;
+
+  /* ── Focus ──────────────────────────────────────────────── */
+  --color-focus: #0E6E8C;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --border-width: 1px;
+  --focus-on-media: #7FD1F0; /* player / dark media always uses the dark ring */
+
+  /* ── Logo: one-colour lockup (brand guide «النسخ اللونية») ── */
+  --color-logo-arch: #228578;
+  --color-logo-beam: #228578;
+  --color-pattern: #BEDAD7; /* Mint Pattern 2, on surface-tint */
+
+  /* ── Data visualisation: categorical (fixed order) ──────── */
+  --color-viz-1: #0D604A; /* Sidr */
+  --color-viz-2: #2F6DB5; /* Azure */
+  --color-viz-3: #CC5A2E; /* Terracotta */
+  --color-viz-4: #7A4BA0; /* Plum */
+  --color-viz-5: #A87F12; /* Saffron */
+  --color-viz-6: #3D8F84; /* Teal */
+  /* sequential (heatmaps) + cell label colour per step */
+  --color-seq-1: #D0E5E1;
+  --color-seq-2: #A4CDC7;
+  --color-seq-3: #79B5AC;
+  --color-seq-4: #4D9D92;
+  --color-seq-5: #1F8074;
+  --color-seq-6: #0D604A;
+  --color-on-seq-1: #1E3B38;
+  --color-on-seq-2: #1E3B38;
+  --color-on-seq-3: #1E3B38;
+  --color-on-seq-4: #0B1917;
+  --color-on-seq-5: #FFFFFF;
+  --color-on-seq-6: #FFFFFF;
+  /* diverging */
+  --color-div-negative: #C2410C;
+  --color-div-neutral: #D6D0B8;
+  --color-div-positive: #1F6B3F;
+
+  /* ── Media scrims ───────────────────────────────────────── */
+  --scrim-media: linear-gradient(to top, rgba(11, 25, 23, 0.88) 0%, rgba(11, 25, 23, 0.55) 45%, rgba(11, 25, 23, 0) 100%);
+  --color-on-scrim: #F3EFDE;
+  --color-caption-bg: rgba(0, 0, 0, 0.78);
+  --color-caption-text: #FFFFFF;
+
+  /* ── Elevation (§4.5) ───────────────────────────────────
+     Expressed as box-shadow values; the 1px subtle border is drawn as a
+     0-blur spread ring so one token carries "shadow + border". */
+  --elevation-0: 0 0 0 1px var(--color-border-subtle);
+  --elevation-1: 0 1px 2px rgba(30, 59, 56, 0.06), 0 1px 3px rgba(30, 59, 56, 0.08);
+  --elevation-2: 0 4px 12px rgba(30, 59, 56, 0.10);
+  --elevation-3: 0 12px 32px rgba(30, 59, 56, 0.16);
+  --scrim-modal: rgba(11, 25, 23, 0.48);
+
+  /* ── Spacing (§4.6, 4px base) ───────────────────────────── */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --page-gutter: 16px; /* <600; 24px ≥600; 32px ≥1024 (below) */
+  --content-max: 1280px;
+  --section-gap: 32px;
+  --section-gap-admin: 24px;
+  --admin-row: 48px;
+  --admin-row-compact: 40px;
+  --card-padding: 16px;
+
+  /* ── Radius (§4.7) — --radius-arch is the SVG mask, see .arch-mask ── */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --radius-thumb: 12px; /* 56px list thumbnails (no arch) */
+  --radius-arch-base: 16px; /* bottom corners of arch-masked media */
+
+  /* ── Motion (§4.8) ──────────────────────────────────────── */
+  --motion-instant: 0ms;
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-moderate: 280ms;
+  --motion-slow: 360ms;
+  --motion-sheet-out: 220ms;
+  --motion-light-reveal: 480ms;
+  --motion-shimmer: 1.4s;
+  --motion-stagger: 24ms;
+  --motion-press: 100ms; /* press-down feedback */
+  --motion-page: 280ms; /* route transitions */
+  --motion-sheet-in: 360ms;
+  --motion-chart: 480ms; /* bars, donut, area reveal */
+  --motion-chart-line: 600ms; /* line draw: the only motion allowed past 480ms */
+  --motion-skeleton: 1400ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-linear: linear;
+  /* Springs as linear() (precomputed damped step responses, Apple HIG Motion): smooth ζ=1 (pages, panels, sheets),
+     snappy ζ=0.88 (press release, toggles, chips), gentle ζ=0.75 (gesture-driven results only, never text/data). */
+  --ease-spring-smooth: linear(0, 0.0494, 0.1578, 0.2858, 0.4122, 0.5265, 0.6249, 0.7066, 0.7729, 0.8257, 0.8672, 0.8994, 0.9242, 0.9431, 0.9575, 0.9684, 0.9765, 0.9826, 0.9872, 0.9906, 0.9931, 0.9949, 0.9963, 0.9973, 1);
+  --ease-spring-snappy: linear(0, 0.0431, 0.1428, 0.2667, 0.3947, 0.5149, 0.6212, 0.7112, 0.785, 0.8437, 0.8893, 0.9239, 0.9495, 0.9679, 0.9809, 0.9898, 0.9956, 0.9993, 1.0014, 1.0025, 1.0029, 1.0029, 1.0027, 1.0024, 1);
+  --ease-spring-gentle: linear(0, 0.0444, 0.1502, 0.2851, 0.4269, 0.5613, 0.68, 0.7794, 0.8587, 0.9192, 0.963, 0.993, 1.0121, 1.0228, 1.0276, 1.0282, 1.0263, 1.023, 1.019, 1.015, 1.0113, 1.0081, 1.0055, 1.0034, 1);
+  --motion-shift-sm: 8px; /* element entrance rise */
+  --motion-shift-md: 24px; /* page push */
+  --motion-scale-press: 0.98;
+  --motion-scale-dialog: 0.96;
+  --dir: 1; /* logical X multiplier: +1 LTR, -1 RTL */
+
+  /* ── Z-index (§4.9) ─────────────────────────────────────── */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-topbar: 100;
+  --z-tabbar: 200;
+  --z-miniplayer: 210;
+  --z-popover: 300;
+  --z-sheet-scrim: 400;
+  --z-sheet: 410;
+  --z-dialog-scrim: 500;
+  --z-dialog: 510;
+  --z-toast: 600;
+  --z-banner: 650;
+
+  /* ── Layout constants (§4.9) ────────────────────────────── */
+  --topbar-h: 56px; /* 64px ≥1024 */
+  --tabbar-h: 64px;
+  --miniplayer-h: 64px; /* 72px ≥1024 */
+  --composer-min: 64px;
+  --composer-max: 144px;
+  --sidenav-w: 264px;
+  --sidenav-w-collapsed: 72px;
+  --touch-min: 44px;
+  --reading-width: 68ch;
+  /* breakpoints (media queries cannot read vars; mirrored in tailwind.config screens):
+     sm 390 · md 600 · lg 768 · xl 1024 · 2xl 1280 · 3xl 1440 */
+
+  /* ── Typography (§4.3) ──────────────────────────────────── */
+  --font-display: "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif;
+  --font-ui-ar: "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", sans-serif;
+  --font-ui-latin: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", "IBM Plex Sans", "IBM Plex Sans Arabic", serif; /* Nastaliq only has Arabic-script glyphs (unicode-range), so Latin runs fall through to Plex Sans */
+  --font-quran: "KFGQPC Uthmanic Hafs", "Amiri Quran", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-body: var(--font-ui-ar);
+  --font-heading: var(--font-display); /* h1/h2/display; «خط واضح» swaps it */
+
+  /* size / line-height / weight. caption (13px) is the smallest token. */
+  --text-display-lg: 2.5rem;    --leading-display-lg: 1.25; --weight-display-lg: 700;
+  --text-display: 2.125rem;     --leading-display: 1.3;     --weight-display: 700;
+  --text-h1: 1.75rem;           --leading-h1: 1.35;         --weight-h1: 700;
+  --text-h2: 1.375rem;          --leading-h2: 1.4;          --weight-h2: 600;
+  --text-h3: 1.1875rem;         --leading-h3: 1.45;         --weight-h3: 600;
+  --text-body-lg: 1.125rem;     --leading-body-lg: 1.75;    --weight-body-lg: 400;
+  --text-body: 1.0625rem;       --leading-body: 1.7;        --weight-body: 400;
+  --text-body-sm: 0.9375rem;    --leading-body-sm: 1.6;     --weight-body-sm: 400;
+  --text-label: 0.875rem;       --leading-label: 1.45;      --weight-label: 500;
+  --text-caption: 0.8125rem;    --leading-caption: 1.45;    --weight-caption: 500;
+  --text-quran: 1.75rem;        --leading-quran: 2.1;       --weight-quran: 400; /* 2.125rem ≥1024 */
+  --text-admin-table: 0.875rem; --leading-admin-table: 1.45; --weight-admin-table: 400;
+  --text-admin-kpi: 2rem;       --leading-admin-kpi: 1.2;   --weight-admin-kpi: 600;
+}
+
+@media (min-width: 600px) {
+  :root { --page-gutter: 24px; }
+}
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: 32px;
+    --topbar-h: 64px;
+    --miniplayer-h: 72px;
+    --text-quran: 2.125rem;
+  }
+}
+
+/* ── Dark ─────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-canvas: #0B1917;
+  --color-surface: #10221F;
+  --color-surface-raised: #17302C;
+  --color-surface-sunken: #071110;
+  --color-surface-tint: #173A35;
+  --color-surface-saffron-tint: #163B36;
+  --color-text-primary: #F3EFDE;
+  --color-text-secondary: #CDDEDA;
+  --color-text-tertiary: #9DBEB6;
+  --color-text-disabled: #6D8580;
+  --color-text-inverse: #0B1917;
+  --color-border-subtle: #24403C;
+  --color-border-strong: #5F7F79;
+
+  --color-primary: #62A89F;
+  --color-primary-hover: #79B5AC;
+  --color-primary-pressed: #4D9D92;
+  --color-primary-soft: #173A35;
+  --color-on-primary: #0B1917;
+  --color-link: #8EC0B9;
+  --color-saffron: #79B5AC;
+  --color-saffron-text: #8EC0B9;
+  --color-on-saffron: #0B1917;
+  --color-secondary: #8EC0B9;
+
+  --color-success: #5FC08A;
+  --color-success-tint: #113326;
+  --color-warning: #F0B94D;
+  --color-warning-tint: #3A2E14;
+  --color-error: #FF8A80;
+  --color-error-tint: #3D1A17;
+  --color-on-error: #0B1917;
+  --color-info: #7FB8E6;
+  --color-info-tint: #12293A;
+  --color-live: #FF8A65;
+  --color-live-tint: #3D221A;
+  --color-live-text: #FF8A65;
+  --color-on-live: #0B1917;
+  --color-example: #F2C572;
+  --color-example-tint: #3A2E14;
+
+  --color-focus: #7FD1F0;
+
+  --color-logo-arch: #F3EFDE;
+  --color-logo-beam: #F3EFDE;
+  --color-pattern: #1E4A44;
+
+  --color-viz-1: #62A89F;
+  --color-viz-2: #7FB0F2;
+  --color-viz-3: #FF9A6B;
+  --color-viz-4: #C9A6F5;
+  --color-viz-5: #F2C572;
+  --color-viz-6: #F08AB8; /* Rose */
+  --color-seq-1: #143A35;
+  --color-seq-2: #1C524B;
+  --color-seq-3: #276E64;
+  --color-seq-4: #3D8F84;
+  --color-seq-5: #62A89F;
+  --color-seq-6: #A4CDC7;
+  --color-on-seq-1: #F4EEDF;
+  --color-on-seq-2: #F4EEDF;
+  --color-on-seq-3: #F4EEDF;
+  --color-on-seq-4: #0B1917;
+  --color-on-seq-5: #0B1917;
+  --color-on-seq-6: #0B1917;
+  --color-div-negative: #FF8A65;
+  --color-div-neutral: #24403C;
+  --color-div-positive: #5FC08A;
+
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.40), 0 0 0 1px var(--color-border-subtle);
+  --elevation-2: 0 4px 12px rgba(0, 0, 0, 0.50), 0 0 0 1px var(--color-border-subtle);
+  --elevation-3: 0 12px 32px rgba(0, 0, 0, 0.60), 0 0 0 1px var(--color-border-subtle);
+  --scrim-modal: rgba(0, 0, 0, 0.64);
+}
+
+/* ── High contrast «تباين عالٍ» (§2.1.6): real token overrides ── */
+[data-contrast="high"] {
+  --color-canvas: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #FFFFFF;
+  --color-text-primary: #000000;
+  --color-text-secondary: #000000;
+  --color-text-tertiary: #000000;
+  --color-link: #0B3D91;
+  --color-primary: #000000;
+  --color-primary-hover: #000000;
+  --color-primary-pressed: #000000;
+  --color-on-primary: #FFFFFF;
+  --color-border-subtle: #000000;
+  --color-border-strong: #000000;
+  --border-width: 2px;
+  --color-focus: #000000;
+  --focus-width: 3px;
+  --color-pattern: transparent;
+  --color-live: #7A2E00;
+  --color-live-text: #7A2E00;
+}
+[data-theme="dark"][data-contrast="high"] {
+  --color-canvas: #000000;
+  --color-surface: #000000;
+  --color-surface-raised: #000000;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #FFFFFF;
+  --color-text-tertiary: #FFFFFF;
+  --color-link: #9CCBFF;
+  --color-primary: #FFD84D;
+  --color-primary-hover: #FFD84D;
+  --color-primary-pressed: #FFD84D;
+  --color-on-primary: #000000;
+  --color-border-subtle: #FFFFFF;
+  --color-border-strong: #FFFFFF;
+  --color-focus: #FFD84D;
+  --color-pattern: transparent;
+  --color-live: #FFB38A;
+  --color-live-text: #FFB38A;
+}
+
+/* ── In-app accessibility settings (spec §9.5) ───────────── */
+[data-text-size="115"] { font-size: 115%; }
+[data-text-size="130"] { font-size: 130%; }
+[data-font="readable"] { --font-heading: var(--font-ui-ar); }
+
+/* Reduced motion (OS or in-app): movement collapses to a 120ms cross-fade.
+   Components read --motion-* so durations shrink; transitions are never removed. */
+[data-motion="reduce"] {
+  --motion-base: 120ms;
+  --motion-moderate: 120ms;
+  --motion-slow: 120ms;
+  --motion-sheet-out: 120ms;
+  --motion-sheet-in: 120ms;
+  --motion-page: 120ms;
+  --motion-chart: 120ms;
+  --motion-chart-line: 120ms;
+  --motion-light-reveal: 0ms;
+  --motion-stagger: 0ms;
+  --motion-shift-sm: 0px;
+  --motion-shift-md: 0px;
+  --motion-scale-press: 1;
+  --motion-scale-dialog: 1;
+  --ease-spring-smooth: var(--ease-standard);
+  --ease-spring-snappy: var(--ease-standard);
+  --ease-spring-gentle: var(--ease-standard);
+}
+/* Low-power devices (set by ThemeProvider): no stagger, line charts fade instead of drawing. */
+[data-motion="lite"] { --motion-stagger: 0ms; --motion-chart-line: var(--motion-chart); }
+[dir="rtl"] { --dir: -1; }
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring-smooth: cubic-bezier(0.2, 0, 0, 1);
+    --ease-spring-snappy: cubic-bezier(0.3, 0, 0.1, 1);
+    --ease-spring-gentle: cubic-bezier(0.3, 0, 0.1, 1);
+  }
+}
+
+/* ── Script-specific typography (§4.3, spec §8.8) ─────────── */
+[dir="ltr"] {
+  --font-body: var(--font-ui-latin);
+  --font-heading: var(--font-ui-latin); /* Latin headings: IBM Plex Sans 600 */
+}
+/* Urdu: Nastaliq, body 18px, line-height 2.1, headings +2px */
+[lang="ur"] {
+  --font-body: var(--font-urdu);
+  --font-heading: var(--font-urdu);
+  --text-body: 1.125rem;
+  --text-display-lg: calc(2.5rem + 2px);
+  --text-display: calc(2.125rem + 2px);
+  --text-h1: calc(1.75rem + 2px);
+  --text-h2: calc(1.375rem + 2px);
+  --text-h3: calc(1.1875rem + 2px);
+  --leading-display-lg: 2.1;
+  --leading-display: 2.1;
+  --leading-h1: 2.1;
+  --leading-h2: 2.1;
+  --leading-h3: 2.1;
+  --leading-body-lg: 2.1;
+  --leading-body: 2.1;
+  --leading-body-sm: 2.1;
+  --leading-label: 2.1;
+  --leading-caption: 2.1;
+  --urdu-block-pad: 4px;
+}

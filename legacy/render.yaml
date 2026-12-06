@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: tibyan
+    runtime: python
+    plan: free
+    buildCommand: echo "no build"
+    startCommand: python server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DIFY_API_KEY
+        sync: false
+      - key: DIFY_API_URL
+        sync: false
+      - key: PYTHONIOENCODING
+        value: utf-8
