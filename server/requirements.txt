@@ -7,3 +7,7 @@ python-multipart==0.0.20
 pytest==8.3.4
 httpx==0.28.1
 argon2-cffi==25.1.0
+# Dubbing: keyless TTS + optional URL ingest + keyless translation fallback. Versions pinned.
+edge-tts==7.4.2
+deep-translator==1.11.4
+yt-dlp==2026.12.6

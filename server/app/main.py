@@ -3,11 +3,13 @@ import hashlib
 import re
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
+from sqlalchemy.orm import Session
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import auth
+from .db import get_db
 from .admin_api import router as admin_api
 from .analytics_api import router as analytics_api
 from .api import router as public_api
@@ -18,6 +20,8 @@ from .switches import public as switches_public
 from .events_api import router as events_api
 from .maajem.api import router as maajem_api
 from .maajem.providers import log_status
+from .dubbing.api import admin as dub_admin
+from .dubbing.api import router as dub_api
 
 app = FastAPI(title="Tibyan", docs_url=None, redoc_url=None)
 
@@ -25,8 +29,9 @@ DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
 
 
 @app.api_route("/api/health", methods=["GET", "HEAD"])
-def health():
-    return {"status": "ok"}
+def health(db: Session = Depends(get_db)):
+    from .dubbing.api import health_body
+    return health_body(db)
 
 
 auth.check_config()  # SESSION_SECRET is required in production
@@ -43,14 +48,14 @@ def _inline_script_hashes() -> str:
 
 CSP = (
     "default-src 'self'; "
-    f"script-src 'self'{_inline_script_hashes()}; "
+    f"script-src 'self' https://www.youtube.com https://www.youtube-nocookie.com{_inline_script_hashes()}; "
     "style-src 'self' 'unsafe-inline'; "  # React style attributes
     "img-src 'self' data: blob: https:; "
     "media-src 'self' blob: https:; "  # hls.js uses blob: MediaSource URLs
     "font-src 'self' data:; "
     "connect-src 'self'; "
     "worker-src 'self'; "
-    "frame-src https://www.youtube-nocookie.com; "
+    "frame-src https://www.youtube.com https://www.youtube-nocookie.com; "
     "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )
 SECURITY_HEADERS = {
@@ -83,6 +88,8 @@ app.include_router(dashboards_api)
 app.include_router(ops_api)
 app.include_router(knowledge_api)
 app.include_router(switches_public)
+app.include_router(dub_api)
+app.include_router(dub_admin)
 log_status()
 
 

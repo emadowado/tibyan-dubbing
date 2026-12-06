@@ -217,6 +217,7 @@ export const ANALYTICS_TABS = [
   { to: '/admin/analytics/performance', key: 'nav.performance', cap: 'analytics_view' },
   { to: '/admin/analytics/control-room', key: 'nav.controlRoom', cap: 'analytics_view' },
   { to: '/admin/analytics/report', key: 'nav.report', cap: 'analytics_view' },
+  { to: '/admin/analytics/dubbing', key: 'nav.dubUsage', cap: 'analytics_view' },
 ] as const satisfies readonly { to: string; key: AKey; cap: Cap; end?: boolean }[]
 
 export const MAAJEM_TABS = [

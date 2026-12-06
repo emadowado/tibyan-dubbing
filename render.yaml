@@ -1,72 +1,87 @@
+# This copy deploys as one free web service. The disk is ephemeral: SQLite and the
+# audio cache live under DATA_DIR / CACHE_DIR and reset on redeploy. Leave DATABASE_URL
+# empty unless you point it at your own Postgres. Do not point it at another project's database.
 services:
-  # Production (main). This service is Blueprint-managed: these commands override the dashboard on every sync.
-  # Free plan: SQLite on the instance disk, reset on every deploy/restart, until DATABASE_URL points at Postgres.
   - type: web
-    name: tibyan
-    runtime: python
+    name: tibyan-dubbing
+    runtime: docker
     plan: free
-    buildCommand: bash server/build.sh
-    startCommand: bash server/start.sh
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: bash /app/server/start.sh
     healthCheckPath: /api/health
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.8
-      - key: NODE_VERSION
-        value: "22"
+      - key: PYTHONIOENCODING
+        value: utf-8
       - key: TIBYAN_ENV
         value: production
-      - key: TIBYAN_DEMO_MODE # content is still «مثال» example data: keep the «وضع تجريبي» banner on
+      # Catalogue rows shipped with the app are still labelled «مثال».
+      - key: TIBYAN_DEMO_MODE
         value: "true"
+      # Dubbing dashboards stay on real events. Set true only to seed labelled example rows.
+      - key: DEMO_DATA_ENABLED
+        value: "false"
       - key: SESSION_SECRET
         generateValue: true
+      - key: DATA_DIR
+        value: /tmp/tibyan-data
+      - key: CACHE_DIR
+        value: /tmp/tibyan-cache
+      - key: CACHE_TTL_HOURS
+        value: "72"
+      # Optional. Empty → SQLite file under DATA_DIR (wiped on redeploy).
       - key: DATABASE_URL
         sync: false
+      # First staff account, created at start if the email does not exist yet. Both names are accepted.
       - key: TIBYAN_ADMIN_EMAIL
         sync: false
       - key: TIBYAN_ADMIN_PASSWORD
         sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Optional. Without it, Arabic captions on the link (or pasted text) are used, and speech-to-text stays off.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: STT_PROVIDER
+        value: auto
+      - key: STT_MODEL
+        value: whisper-large-v3
+      - key: TRANSLATION_PROVIDER
+        value: auto
+      - key: TRANSLATION_MODEL
+        value: qwen/qwen3.8-27b
+      - key: TRANSLATION_FALLBACK
+        value: deep-translator
+      - key: TTS_PROVIDER
+        value: edge-tts
+      - key: DAILY_STT_BUDGET_SECONDS
+        value: "25000"
+      - key: MAX_VOD_MINUTES
+        value: "90"
+      - key: MAX_LIVE_MINUTES
+        value: "60"
+      - key: MAX_UPLOAD_MB
+        value: "50"
+      - key: RATE_LIMIT_PER_MIN
+        value: "8"
+      # Optional YouTube access. Leave empty. Cookies are an account risk; set them only if you accept that.
+      - key: YTDLP_COOKIES_FILE
+        sync: false
+      - key: YTDLP_COOKIES_B64
+        sync: false
+      - key: YTDLP_PROXY
+        sync: false
+      - key: PO_TOKEN_PROVIDER_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: QURAN_DATA_PATH
+        sync: false
       - key: MAAJEM_PROVIDER
-        value: openai_compatible
-      - key: MAAJEM_API_BASE_URL
-        value: https://generativelanguage.googleapis.com/v1beta/openai
-      - key: MAAJEM_API_KEY
-        sync: false
-      - key: MAAJEM_MODEL
-        value: gemini-3.5-flash-lite
-      - key: MAAJEM_RATE_LIMIT_PER_HOUR
-        value: "60"
-      - key: PYTHONIOENCODING
-        value: utf-8
-
-  # Staging for the redesign (prompt §17). Free plan: SQLite on the instance disk, reset on every deploy/restart,
-  # so example data and the first admin are (re)created at start. Set DATABASE_URL to a Postgres URL to keep data.
-  - type: web
-    name: tibyan-staging
-    runtime: python
-    plan: free
-    branch: feat/tibyan-redesign
-    autoDeploy: true
-    buildCommand: bash server/build.sh
-    startCommand: bash server/start.sh
-    healthCheckPath: /api/health
-    envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.8
-      - key: NODE_VERSION
-        value: "22"
-      - key: TIBYAN_ENV
-        value: production
-      - key: TIBYAN_DEMO_MODE
-        value: "true"
-      - key: SESSION_SECRET
-        generateValue: true
-      - key: DATABASE_URL # optional: leave unset for SQLite (ephemeral); a Postgres URL keeps data
-        sync: false
-      - key: TIBYAN_ADMIN_EMAIL # first admin, created at start if missing
-        sync: false
-      - key: TIBYAN_ADMIN_PASSWORD
-        sync: false
-      - key: MAAJEM_PROVIDER # openai_compatible | dify | none — unset: rule-based replies only, model turns return 503
         sync: false
       - key: MAAJEM_API_BASE_URL
         sync: false
@@ -76,5 +91,5 @@ services:
         sync: false
       - key: MAAJEM_RATE_LIMIT_PER_HOUR
         value: "60"
-      - key: PYTHONIOENCODING
-        value: utf-8
+      - key: LOG_LEVEL
+        value: info

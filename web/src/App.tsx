@@ -15,6 +15,7 @@ const Sheikh = lazy(() => import('./pages/Sheikh'))
 const Clip = lazy(() => import('./pages/Clip'))
 const ZubdaPage = lazy(() => import('./pages/ZubdaPage'))
 const Maajem = lazy(() => import('./pages/Maajem'))
+const Dub = lazy(() => import('./pages/Dub'))
 // Admin portal (M7): its own lazy chunk, separate from the visitor screens
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 // Dev-only: the `false` branch is dropped from production builds, so the catalogue chunk is never emitted.
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="sheikhs" element={<Sheikhs />} />
         <Route path="sheikhs/:id" element={<Sheikh />} />
         <Route path="maajem" element={<Maajem />} />
+        <Route path="watch" element={<Dub />} />
         <Route path="settings" element={<Settings />} />
         <Route path="offline" element={<Offline />} />
         <Route path="*" element={<NotFound />} />

@@ -505,6 +505,126 @@ class StaffTotp(Base):
     enabled_at: Mapped[datetime | None] = When(nullable=True)  # None while enrolling (not yet confirmed)
 
 
+# ---------- Live translation & dubbing (external links, not catalogue lectures) ----------
+
+class DubSource(Base):
+    """One ingested lecture link, upload, or pasted text. Shared by every language and every listener."""
+    __tablename__ = "dub_source"
+    id: Mapped[int] = pk()
+    source_key: Mapped[str] = Str(64, unique=True)  # sha256 of the canonical input
+    kind: Mapped[str] = Str(16)  # youtube / direct / hls / upload / text
+    mode: Mapped[str] = Str(16, default="vod")  # vod / live / text
+    url: Mapped[str | None] = Str(2048, nullable=True)
+    title: Mapped[str | None] = Str(512, nullable=True)
+    duration_s: Mapped[float | None] = mapped_column(nullable=True)
+    topic: Mapped[str | None] = Str(200, nullable=True)  # staff-set; otherwise dashboards use the title
+    resolver: Mapped[str | None] = Str(32, nullable=True)
+    transcript_status: Mapped[str] = Str(16, default="pending")  # pending / ready / failed
+    mock: Mapped[bool] = Flag()  # transcript is the labelled sample, not the lecture
+    error_code: Mapped[str | None] = Str(32, nullable=True)
+    youtube_id: Mapped[str | None] = Str(32, nullable=True)
+    media_path: Mapped[str | None] = Str(1024, nullable=True)  # local upload or downloaded audio, under CACHE_DIR
+    created_at: Mapped[datetime] = Created()
+
+
+class DubSegment(Base):
+    """Arabic cue, produced once per source (captions, speech-to-text, pasted text, or a labelled mock)."""
+    __tablename__ = "dub_segment"
+    id: Mapped[int] = pk()
+    source_id: Mapped[int] = fk("dub_source.id")
+    idx: Mapped[int] = mapped_column(Integer, nullable=False)
+    start_ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    end_ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    ar_text: Mapped[str] = Txt(nullable=False)
+    heard_text: Mapped[str | None] = Txt()  # speech-to-text before a verified Quran replacement
+    kind: Mapped[str] = Str(16, default="speech")  # speech / quran / hadith / unclear
+    quran_ref: Mapped[str | None] = Str(32, nullable=True)
+    quran_surah: Mapped[str | None] = Str(64, nullable=True)
+    quran_verified: Mapped[bool] = Flag()
+    translation_credit: Mapped[str | None] = Txt()
+    origin: Mapped[str] = Str(16, default="stt")  # stt / captions / text / mock
+    duck: Mapped[bool] = Flag(True)  # false: leave the original recitation audible (verified Quran)
+    __table_args__ = (UniqueConstraint("source_id", "idx"),)
+
+
+class DubJob(Base):
+    """One target language for a source. A second visitor of the same link reuses the source transcript."""
+    __tablename__ = "dub_job"
+    id: Mapped[int] = pk()
+    source_id: Mapped[int] = fk("dub_source.id")
+    lang: Mapped[str] = Str(16)
+    status: Mapped[str] = Str(16, default="queued")  # queued / running / ready / failed
+    progress: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    allow_mock: Mapped[bool] = Flag()
+    mock: Mapped[bool] = Flag()
+    lower_confidence: Mapped[bool] = Flag()
+    stt_provider: Mapped[str | None] = Str(32, nullable=True)
+    mt_provider: Mapped[str | None] = Str(32, nullable=True)
+    tts_provider: Mapped[str | None] = Str(32, nullable=True)
+    voice_id: Mapped[str | None] = Str(80, nullable=True)
+    error_code: Mapped[str | None] = Str(32, nullable=True)
+    t_first_subtitle_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    t_first_audio_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    audio_seconds: Mapped[float] = mapped_column(nullable=False, default=0)  # seconds sent to paid/quota STT
+    started_at: Mapped[datetime | None] = When(nullable=True)
+    finished_at: Mapped[datetime | None] = When(nullable=True)
+    created_at: Mapped[datetime] = Created()
+    is_example: Mapped[bool] = Flag()
+
+
+class DubRendition(Base):
+    __tablename__ = "dub_rendition"
+    id: Mapped[int] = pk()
+    segment_id: Mapped[int] = fk("dub_segment.id")
+    job_id: Mapped[int] = fk("dub_job.id")
+    lang: Mapped[str] = Str(16)
+    text: Mapped[str] = Txt(nullable=False)
+    mt: Mapped[bool] = Flag()
+    lower_confidence: Mapped[bool] = Flag()
+    provider: Mapped[str | None] = Str(32, nullable=True)
+    audio_rel: Mapped[str | None] = Str(1024, nullable=True)
+    tts: Mapped[str] = Str(16, default="none")  # server / browser / none
+    __table_args__ = (UniqueConstraint("segment_id", "lang"),)
+
+
+class DubEvent(Base):
+    """Privacy-respecting usage log. No names, emails, IPs, or transcripts."""
+    __tablename__ = "dub_event"
+    id: Mapped[int] = pk()
+    type: Mapped[str] = Str(32)  # session_start / lecture_view / watch_progress / dub_job / question_asked
+    session_id: Mapped[str | None] = Str(64, nullable=True, index=True)
+    source_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    lang: Mapped[str | None] = Str(16, nullable=True)
+    mode: Mapped[str | None] = Str(16, nullable=True)
+    status: Mapped[str | None] = Str(16, nullable=True)
+    error_code: Mapped[str | None] = Str(32, nullable=True)
+    position_s: Mapped[float | None] = mapped_column(nullable=True)
+    duration_s: Mapped[float | None] = mapped_column(nullable=True)
+    watch_s: Mapped[float | None] = mapped_column(nullable=True)
+    t_first_subtitle_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    t_first_audio_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = Created()
+    is_example: Mapped[bool] = Flag()
+
+
+class DubQuestion(Base):
+    """Visitor question from the dubbing screen. Staff write the answer; nothing is generated."""
+    __tablename__ = "dub_question"
+    id: Mapped[int] = pk()
+    source_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    lang: Mapped[str] = Str(16, default="ar")
+    text: Mapped[str] = Txt(nullable=False)
+    normalised: Mapped[str] = Txt(nullable=False)
+    status: Mapped[str] = Str(16, default="unanswered")  # unanswered / answered
+    answer_text: Mapped[str | None] = Txt()
+    citation: Mapped[str | None] = Txt()
+    answered_by: Mapped[str | None] = Str(200, nullable=True)  # staff name, never a sheikh unless the citation says so
+    answered_role: Mapped[str | None] = Str(64, nullable=True)
+    answered_at: Mapped[datetime | None] = When(nullable=True)
+    created_at: Mapped[datetime] = Created()
+    is_example: Mapped[bool] = Flag()
+
+
 class MetricCounter(Base):
     """Aggregated anonymous counters (admin prompt §7.3): no IPs, no ids. One row per (day, hour, metric, dimension)."""
     __tablename__ = "metric_counter"

@@ -83,6 +83,7 @@ export function Shell() {
         <nav aria-label={t('footer.label')} className="mx-auto flex max-w-content flex-wrap gap-x-4 px-gutter py-4 text-caption">
           <Link to="/settings#about" className="inline-flex min-h-touch min-w-[44px] items-center justify-center text-text-secondary">{t('footer.about')}</Link>
           <Link to="/settings#privacy" className="inline-flex min-h-touch min-w-[44px] items-center justify-center text-text-secondary">{t('footer.privacy')}</Link>
+          <Link to="/watch" className="inline-flex min-h-touch min-w-[44px] items-center justify-center text-text-secondary">{t('footer.dub')}</Link>
           <Link to="/admin/login" className="inline-flex min-h-touch min-w-[44px] items-center justify-center text-text-tertiary">{t('footer.admin')}</Link>
         </nav>
       </footer>}

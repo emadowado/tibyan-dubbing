@@ -6,6 +6,7 @@ import { call, useAuth, useQ } from '../api'
 import { useAT, type AKey } from '../i18n'
 import { Example, LectureBadge, Loaded, Page, Ts, useErrText, When } from '../ui'
 import NawazilTab from './Nawazil'
+import DubInbox from './DubInbox'
 import { MAAJEM_TABS, SubNav } from '../dash'
 
 type Unanswered = { id: number; question: string; lang: string; count: number; last_asked: string | null; status: string | null; linked_lecture_id: number | null; linked_lecture_title: string | null; added_to_report: boolean; topic: string | null }
@@ -14,7 +15,7 @@ type Report = { id: number; reference: string | null; kind: string; reason: stri
 type Quality = { message_id: number; question: string | null; answer: string; lang: string | null; created_at: string; citations: Citation[]; uncited: boolean; verdict: string | null; notes: string | null }
 type Scope = { lecture_id: number; title: string; status: string; enabled: boolean; segments: number; is_example: boolean }
 
-const TABS = ['unanswered', 'nawazil', 'reports', 'quality', 'scope', 'settings'] as const
+const TABS = ['unanswered', 'nawazil', 'dubq', 'reports', 'quality', 'scope', 'settings'] as const
 const dirOf = (l: string | null) => (l === 'ar' || l === 'ur' ? 'rtl' : 'ltr')
 
 /** A-07 معاجم operations. */
@@ -22,7 +23,7 @@ export default function Maajem() {
   const { t, n } = useAT()
   const [sp, setSp] = useSearchParams()
   const tab = (TABS as readonly string[]).includes(sp.get('tab') ?? '') ? sp.get('tab')! : 'unanswered'
-  const body = { unanswered: <UnansweredTab />, nawazil: <NawazilTab />, reports: <ReportsTab />, quality: <QualityTab />, scope: <ScopeTab />, settings: <SettingsTab /> }
+  const body = { unanswered: <UnansweredTab />, nawazil: <NawazilTab />, dubq: <DubInbox />, reports: <ReportsTab />, quality: <QualityTab />, scope: <ScopeTab />, settings: <SettingsTab /> }
   const pending = useQ<{ pending: number }>('/api/admin/maajem/nawazil?view=pending').data?.pending ?? 0
   const label = (x: string) => x === 'nawazil' ? (pending ? `${t('n.tab')} (${n(pending)})` : t('n.tab')) : t(`mj.tab.${x}` as AKey)
   return (

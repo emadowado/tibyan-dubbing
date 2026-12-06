@@ -163,6 +163,11 @@ export default function Home() {
           <p className="text-body-sm text-text-secondary">{t('home.maajemBody')}</p>
           <LinkButton to="/maajem" variant="primary">{t('home.maajemCta')}</LinkButton>
         </section>
+        <section className="flex flex-col items-start gap-3 rounded-xl bg-surface p-6 shadow-1">
+          <h2 className="text-h3">{t('home.dubTitle')}</h2>
+          <p className="text-body-sm text-text-secondary">{t('home.dubBody')}</p>
+          <LinkButton to="/watch" variant="saffron">{t('home.dubCta')}</LinkButton>
+        </section>
 
         {!!data?.clips.length && (
           <Section title={t('home.clips')}>
